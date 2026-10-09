@@ -1,6 +1,12 @@
 #include "gll.h"
 #include <cmath>
 
+void getGLL(int Q, std::vector<double>& xi, std::vector<double>& wi){
+    xi.resize(Q);
+    wi.resize(Q);
+    zw_gll(xi.data(), wi.data(), Q);
+}
+
 // Legendre polynomials via recursion
 // L_0 = 1, L_1 = x
 // (k+1) L_{k+1} = (2k+1) x L_{k} - k L_{k-1}
