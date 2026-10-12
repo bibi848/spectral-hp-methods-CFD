@@ -1,2 +1,6 @@
 notes.txt
 app
+
+.venv
+pycache
+.pycache
