@@ -1,0 +1,172 @@
+#include <iostream>
+#include <vector>
+#include <cmath>
+#include <fstream>
+
+#include "gll.h"
+#include "matrixMath.h"
+
+using vector = std::vector<double>;
+using matrix = std::vector<std::vector<double>>;
+
+// Linear mapping
+double chi(double xi, double a, double b){
+    return 0.5 * (1 - xi) * a + 0.5 * (1 + xi) * b;
+}
+
+vector map_points(const vector& xi, const double a, const double b){
+    vector mapped_points{};
+    mapped_points.resize(xi.size());
+
+    for (std::size_t i = 0; i < xi.size(); ++i){
+        mapped_points[i] = chi(xi[i], a, b);
+    }
+    return mapped_points;
+}
+
+double calcJacobian(double a, double b){
+    return 2 / (b - a);
+}
+
+vector buildFx(vector& x, int Q){
+    vector newVec{initialiseVector(Q)};
+
+    for (int i = 0; i < Q; ++i){
+        newVec[i] = std::cos(x[i]);
+    }
+    return newVec;
+}
+
+vector buildWeights(int Q, vector& L_Vec){
+    vector newVec{ initialiseVector(Q) };
+
+    for (int i = 0; i < Q; ++i){
+        newVec[i] = (2.0) / (Q * (Q - 1) * L_Vec[i] * L_Vec[i]);
+    }
+
+    return newVec;
+}
+
+double integrate(const vector& xi, const vector& wi){
+    double I{0.0};
+    for (std::size_t i = 0; i < xi.size(); ++i){
+        I += wi[i] * xi[i];
+    }
+    return I;
+}
+
+double jacobiPoly(int n, double xi){
+
+    if (n == 0) return 1.0;
+    if (n == 1) return 2*xi;
+
+    double P_0{1.0};
+    double P_1{2.0*xi};
+    double P_2{};
+
+    for (int i = 2; i <= n; ++i){
+        P_2 = ((2*i + 1) * (i + 1) * xi * P_1 - i * (i + 1) * P_0) / (i * (i + 2));
+        P_0 = P_1;
+        P_1 = P_2;
+    }
+    return P_2;
+}
+
+double eq2_41_matching(double xi, int p, vector& nodes){
+    double result = 1.0;
+    long unsigned int nodesSize{ nodes.size() };
+
+    for (int q = 0; q < nodesSize; ++q){
+        if (q == p) continue;
+        result *= (xi - nodes[q]) / (nodes[p] - nodes[q]);
+    }
+    return result;
+}
+
+matrix buildBasisTable(vector& xi, vector& nodes, int P){
+    long unsigned int Q = xi.size();
+    matrix B(P+1, vector(Q));
+
+    for (int p = 0; p <= P; ++p){
+        for (int i = 0; i < Q; ++i){
+            B[p][i] = eq2_41_matching(xi[i], p, nodes);
+        }
+    }
+    return B;
+}
+
+matrix buildMassMatrix(vector& wi, matrix& B){
+    long unsigned int nModes{B.size()};
+    long unsigned int Q = wi.size();
+    matrix M{nModes, vector(nModes, 0.0)};
+
+    for (int i = 0; i < Q; ++i){
+        for (int p = 0; p < nModes; ++p){
+            for (int q = 0; q < nModes; ++q){
+                M[p][q] += wi[i] * B[p][i] * B[q][i];
+            }
+        }
+    }
+    return M;
+}
+
+vector buildF(vector& wi, matrix& B, vector& xi){
+    long unsigned int size{ B.size() };
+    long unsigned int xisize( xi.size() );
+    vector newVec{ initialiseVector(size) };
+
+    for (int p = 0; p < size; ++p){
+        for (int i = 0; i < xisize; ++i){
+            newVec[p] += wi[i] * B[p][i] * std::pow(xi[i], 7);
+        }
+    }
+    return newVec;
+}
+
+// Main
+
+int main(){
+    const int P{8};
+    const int Q{9};
+
+    // Nodes for Hp
+    vector nodes{};
+    getGLL(P+1, nodes);
+
+    // Nodes and Weights for xi
+    vector xi{};
+    getGLL(Q, xi);
+    vector L_Vec{ legendreVec(xi, Q) };
+    vector wi{ buildWeights(Q, L_Vec) };
+
+    // Build basis table
+    matrix B{ buildBasisTable(xi, nodes, P) };
+
+    // Build f vector
+    vector vecF{ buildF(wi, B, xi) };
+
+    // Build mass matrix
+    matrix M{ buildMassMatrix(wi, B) };
+
+    // Solve u = M^(-1)f
+    matrix M_1{ invertMatrix(M) };
+    vector up{ matrixVectorMultiply(M_1, vecF) };
+
+    // Rebuild u delta
+    vector u_del{ initialiseVector(Q) };
+    for (int i = 0; i < Q; ++i){
+        for (int p = 0; p < (P+1); ++p){
+            u_del[i] += up[p] * B[p][i];
+        }
+    }
+
+    // Truth data
+    vector u_tru{ initialiseVector(Q) };
+    for(int i = 0; i < Q; ++i){
+        u_tru[i] += std::pow(xi[i], 7);
+    }
+    
+    compareVec(u_del, u_tru);
+
+    return 0;
+}
