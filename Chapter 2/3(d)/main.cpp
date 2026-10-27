@@ -129,8 +129,11 @@ int main(){
     const int P{8};
     const int Q{10};
 
-    const int u_1{-1};
-    const int u1{1};
+    const double u_1{-1.0};
+    const double   u1{1.0};
+
+    const double gL{std::pow(u_1, 7)};
+    const double gR{std::pow(u1, 7)};
 
     // Nodes for Hp
     vector nodes{};
@@ -151,15 +154,38 @@ int main(){
     // Build mass matrix
     matrix M{ buildMassMatrix(wi, B) };
 
-    // Solve u = M^(-1)f
-    matrix M_1{ invertMatrix(M) };
-    vector up{ matrixVectorMultiply(M_1, vecF) };
+    // Build reduced matrix
+    matrix Mii{ initialiseSquareMatrix(P-1) };
+    for (int r{0}; r < (P-1); ++r){
+        for (int c{0}; c < (P-1); ++c){
+            Mii[r][c] = M[r+1][c+1];
+        }
+    }
+
+    // Build modified RHS
+    vector fH{ initialiseVector(P-1) };
+    for (int r{0}; r < (P-1); ++r){
+        fH[r] = vecF[r+1] - M[r+1][0] * gL - M[r+1][P] * gR;
+    }
+
+    // Invert Mii
+    Mii = invertMatrix(Mii);
+    vector uii{ matrixVectorMultiply(Mii, fH)};
+
+    // Rebuild coefficient vector
+    vector coefVec{ initialiseVector(P+1) };
+    coefVec[0] = gL;
+    coefVec[P] = gR;
+
+    for (int p{1}; p < P; ++p){
+        coefVec[p] = uii[p-1];
+    }
 
     // Rebuild u delta
     vector u_del{ initialiseVector(Q) };
     for (int i = 0; i < Q; ++i){
         for (int p = 0; p < (P+1); ++p){
-            u_del[i] += up[p] * B[p][i];
+            u_del[i] += coefVec[p] * B[p][i];
         }
     }
 
