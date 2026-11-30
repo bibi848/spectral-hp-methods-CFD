@@ -1,0 +1,4 @@
+{
+  "name": "spectral-hp-methods-CFD",
+  "files": [ { "directory": ".", "recursive": 1, "hidden": 1 } ]
+}
