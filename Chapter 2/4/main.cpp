@@ -57,10 +57,12 @@ int main()
     vector xi{};
     getGLL(Q, xi);
 
+    // Could remove legendreVec and put xi directly into build weights.
     vector L_vec{ legendreVec(xi, Q) };
     vector wi{ buildWeights(Q, L_vec) };
 
     // Map Quadrature Points
+    // Need to do per element not global!
     vector mapped_points{ mapPoints(xi, a, b) };
 
     // Build basis table
@@ -68,7 +70,7 @@ int main()
 
     // Build M^(e)
     bool scale{ true };
-    matrix Me{ buildMassMatrix(wi, B, scale=scale, jacobian=jacobian) };
+    matrix Me{ buildMassMatrix(wi, B, scale, jacobian) };
 
 
     return 0;

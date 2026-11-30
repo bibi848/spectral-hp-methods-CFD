@@ -14,4 +14,3 @@ matrix buildBasisTable(vector& xi, vector& nodes, int P);
 matrix buildMassMatrix(vector& wi, matrix& B, bool scale, double jacobian);
 
 #endif
-
