@@ -1,6 +1,8 @@
 #include "spectralMath.hpp"
+#include "gll.hpp"
 
 #include <vector>
+#include <cmath>
 
 using vector = std::vector<double>;
 using matrix = std::vector<std::vector<double>>;
@@ -12,8 +14,9 @@ double calcJacobian(double a, double b)
 }
 
 // Build Weights
-vector buildWeights(int Q, vector& L_Vec)
+vector buildWeights(int Q, vector& xi)
 {
+    vector L_Vec{ legendreVec(xi, Q)};
     vector newVec(Q);
 
     for (int i = 0; i < Q; ++i){
@@ -70,12 +73,12 @@ matrix buildBasisTable(vector& xi, vector& nodes, int P)
 matrix buildMassMatrix(vector& wi, matrix& B, bool scale=true, double jacobian=2.0)
 {
     long unsigned int nModes{B.size()};
-    long unsigned int Q = wi.size();
+    long unsigned int Q{wi.size()};
     matrix M{nModes, vector(nModes)};
 
-    for (int i = 0; i < Q; ++i){
-        for (int p = 0; p < nModes; ++p){
-            for (int q = 0; q < nModes; ++q){
+    for (long unsigned int i = 0; i < Q; ++i){
+        for (long unsigned int p = 0; p < nModes; ++p){
+            for (long unsigned int q = 0; q < nModes; ++q){
                 M[p][q] += wi[i] * B[p][i] * B[q][i];
             }
         }
@@ -83,8 +86,8 @@ matrix buildMassMatrix(vector& wi, matrix& B, bool scale=true, double jacobian=2
 
     if (scale)
     {
-        for (int i{0}; i < Q-1; ++i){
-            for (int j{0}; j < Q-1; ++j){
+        for (long unsigned int i{0}; i < nModes; ++i){
+            for (long unsigned int j{0}; j < nModes; ++j){
                 M[i][j] = M[i][j] * jacobian;
             }
         }
@@ -92,5 +95,42 @@ matrix buildMassMatrix(vector& wi, matrix& B, bool scale=true, double jacobian=2
 
     return M;
 }
+
+// Build Forcing Function
+double f(double x)
+{
+    return std::sin(x); // This is purely for this exercise
+}
+
+vector buildForcingFunction(vector& wi, matrix& B, vector mapped_points,
+                            bool scale=true, double jacobian=2.0)
+{
+    long unsigned int nModes{ B.size() };
+    long unsigned int nQuads{ mapped_points.size() };
+    vector Fe(nModes);
+
+    for (long unsigned int p{0}; p < nModes; ++p)
+    {
+        for (long unsigned int i{0}; i < nQuads; ++i)
+        {
+            Fe[p] += wi[i] * B[p][i] * f(mapped_points[i]);
+        }
+    }
+
+    if (scale)
+    {
+        for (long unsigned int p{0}; p < nModes; ++p)
+        {
+            Fe[p] *= jacobian;
+        }
+    }
+
+    return Fe;
+}
+
+
+
+
+
 
 
