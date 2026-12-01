@@ -6,8 +6,8 @@ df = pd.read_csv("results.csv")
 
 x_exact = np.linspace(df["x"].min(), df["x"].max(), 500)
 
-plt.plot(x_exact, np.sin(x_exact), label="sin(x) (exact)")
-plt.plot(df["x"], df["u"], "o", label="UG (spectral/hp)")
+plt.plot(x_exact, np.sin(x_exact), label="sin(x)")
+plt.plot(df["x"], df["u"], "o", label="UG")
 plt.grid(True)
 plt.xlabel("x")
 plt.ylabel("u")

@@ -21,7 +21,30 @@ void printMatrix(matrix& D){
     }
 }
 
+void printMatrix(std::vector<std::vector<int>>& D){
+    long unsigned int rows{D.size()};
+    long unsigned int columns{D[0].size()};
+
+    for (int i = 0; i < rows; ++i){
+        std::cout << "| ";
+        for (int j = 0; j < columns; ++j){
+            std::cout << D[i][j] << " ";
+        }
+        std::cout << "|\n";
+    }
+}
+
+
 void printVector(vector& u){
+    long unsigned int rows(u.size());
+
+    for (int i = 0; i < rows; ++i){
+        std::cout << "| " << u[i] << " |\n";
+    }
+}
+
+void printVector(std::vector<int>& u)
+{
     long unsigned int rows(u.size());
 
     for (int i = 0; i < rows; ++i){
@@ -95,7 +118,8 @@ void compareVec(vector& v1, vector& v2){
     unsigned long int vecsize{ v1.size() };
     vector errorVec{};
     
-    for (int i = 0; i < vecsize; ++i){
+    for (int i = 0; i < vecsize; ++i)
+    {
         errorVec.push_back(std::abs(v1[i] - v2[i]));
     }
     auto maxIt = std::max_element(errorVec.begin(), errorVec.end());
@@ -155,9 +179,9 @@ matrix invertMatrix(const matrix& mat) {
 }
 
 // build mapping array
-matrix build_mapping_matrix(int no_elements, int poly_order)
+std::vector<std::vector<int>> build_mapping_matrix(int no_elements, int poly_order)
 {
-    matrix mapping_matrix(no_elements, vector(poly_order+1));
+    std::vector<std::vector<int>> mapping_matrix(no_elements, std::vector<int>(poly_order+1));
     int shift{0};
     for (int el{0}; el < no_elements; el++)
     {

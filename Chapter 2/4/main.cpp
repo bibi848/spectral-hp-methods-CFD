@@ -18,8 +18,8 @@ using matrix = std::vector<std::vector<double>>;
 int main()
 {
     // Elements and Unknowns
-    const int N{10};
-    const int P{8};
+    const int N{2};
+    const int P{2};
     const int Q{P+2};
     const int boundary_unknowns{N+1};
     const int interior_unknowns{N * (P-1)};
@@ -38,10 +38,18 @@ int main()
     std::cout << '\n';
 
     // Build mapping array
-    matrix mapping_matrix{build_mapping_matrix(N, P)};
+    // Elements 0 and -1 are known so should be last.
+    std::vector<std::vector<int>> mapping_matrix{build_mapping_matrix(N, P)};
     std::cout << "Mapping Matrix:\n";
     printMatrix(mapping_matrix);
     std::cout << '\n';
+
+    // Remap for BCs
+    std::vector<std::vector<int>> remapped_matrix{remap4BCs(mapping_matrix)};
+    std::cout << "Remapped Matrix:\n";
+    printMatrix(remapped_matrix);
+    std::cout << '\n';
+
 
     // Calculate Jacobian
     // All elements have the same width
@@ -104,7 +112,9 @@ int main()
     matrix MG_1{ invertMatrix(MG) };
     vector UG{ matrixVectorMultiply(MG_1, FG) };
 
+    std::cout << "U_G:\n";
     printVector(UG);
+    std::cout << '\n';
 
     // Write UG to CSV, alongside the physical x location of each global node
     vector xG(global_unknowns);

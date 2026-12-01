@@ -1,8 +1,10 @@
 #include "spectralMath.hpp"
 #include "gll.hpp"
+#include "matrixMath.hpp"
 
 #include <vector>
 #include <cmath>
+#include <iostream>
 
 using vector = std::vector<double>;
 using matrix = std::vector<std::vector<double>>;
@@ -126,6 +128,50 @@ vector buildForcingFunction(vector& wi, matrix& B, vector mapped_points,
     }
 
     return Fe;
+}
+
+// Remap mapping matrix for boundary conditions
+std::vector<std::vector<int>> remap4BCs(std::vector<std::vector<int>>& mapping_matrix)
+{
+    long unsigned int nEls{ mapping_matrix.size() };
+    long unsigned int P{ mapping_matrix[0].size() };
+    std::vector<std::vector<int>> remap(nEls, std::vector<int>(P));
+    std::vector<int> flattened{};
+
+    int first_node{ mapping_matrix[0][0] };
+    int last_node{ mapping_matrix[nEls-1][P-1] };
+
+    // Flatten and reorder the original mapping matrix
+    for (long unsigned int el{0}; el < nEls; el++)
+    {
+        for (long unsigned int p{0}; p < P; p++)
+        {
+            if (mapping_matrix[el][p] == first_node || mapping_matrix[el][p] == last_node)
+            {
+                continue;
+            }
+            else
+            {
+                flattened.push_back(mapping_matrix[el][p]);
+            }
+        }
+    }
+
+    flattened.push_back(first_node);
+    flattened.push_back(last_node);
+
+    // Remap to new matrix
+    int u{0};
+    for (long unsigned int el{0}; el < nEls; el++)
+    {
+        for (long unsigned int p{0}; p < P; p++)
+        {
+            remap[el][p] = flattened[u];
+            u+=1;
+        }
+    }
+
+    return remap;
 }
 
 
