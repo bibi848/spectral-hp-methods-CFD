@@ -4,7 +4,6 @@
 
 #include <vector>
 #include <cmath>
-#include <iostream>
 
 using vector = std::vector<double>;
 using matrix = std::vector<std::vector<double>>;
@@ -131,49 +130,128 @@ vector buildForcingFunction(vector& wi, matrix& B, vector mapped_points,
 }
 
 // Remap mapping matrix for boundary conditions
-std::vector<std::vector<int>> remap4BCs(std::vector<std::vector<int>>& mapping_matrix)
+void remap4BCs(std::vector<std::vector<int>>& mapping_matrix)
 {
     long unsigned int nEls{ mapping_matrix.size() };
     long unsigned int P{ mapping_matrix[0].size() };
-    std::vector<std::vector<int>> remap(nEls, std::vector<int>(P));
-    std::vector<int> flattened{};
 
     int first_node{ mapping_matrix[0][0] };
     int last_node{ mapping_matrix[nEls-1][P-1] };
 
-    // Flatten and reorder the original mapping matrix
     for (long unsigned int el{0}; el < nEls; el++)
     {
         for (long unsigned int p{0}; p < P; p++)
         {
-            if (mapping_matrix[el][p] == first_node || mapping_matrix[el][p] == last_node)
+            if (mapping_matrix[el][p] == first_node)
+            {
+                mapping_matrix[el][p] = last_node - 1;
+            }
+            else if (mapping_matrix[el][p] == last_node)
             {
                 continue;
             }
             else
             {
-                flattened.push_back(mapping_matrix[el][p]);
+                mapping_matrix[el][p] -= 1;
             }
         }
     }
-
-    flattened.push_back(first_node);
-    flattened.push_back(last_node);
-
-    // Remap to new matrix
-    int u{0};
-    for (long unsigned int el{0}; el < nEls; el++)
-    {
-        for (long unsigned int p{0}; p < P; p++)
-        {
-            remap[el][p] = flattened[u];
-            u+=1;
-        }
-    }
-
-    return remap;
 }
 
+// Resize matrix / vector
+// type 0: remove last k rows
+// type 1: remove last k columns
+// type 2: remove first k rows
+// type 3: remove first k columns
+matrix resizeMat(matrix& M, int k, int type)
+{
+    if (type == 0)
+    {
+        matrix newM(M.size()-k, vector(M[0].size()));
+        for (int i{0}; i < (M.size()-k); i++)
+        {
+            for (int j{0}; j < (M[0].size()); j++)
+            {
+                newM[i][j] = M[i][j];
+            }
+        }
+        return newM;
+    }
+
+    else if (type == 1)
+    {
+        matrix newM(M.size(), vector(M[0].size()-k));
+        for (int i{0}; i < (M.size()); i++)
+        {
+            for (int j{0}; j < (M[0].size()-k); j++)
+            {
+                newM[i][j] = M[i][j];
+            }
+        }
+        return newM;
+    }
+
+    else if (type == 2)
+    {
+        matrix newM(M.size()-k, vector(M[0].size()));
+        for (int i{k}; i < (M.size()); i++)
+        {
+            for (int j{0}; j < (M[0].size()); j++)
+            {
+                newM[i-k][j] = M[i][j];
+            }
+        }
+        return newM;
+    }
+
+    else if (type == 3)
+    {
+        matrix newM(M.size(), vector(M[0].size()-k));
+        for (int i{0}; i < (M.size()); i++)
+        {
+            for (int j{k}; j < (M[0].size()); j++)
+            {
+                newM[i][j-k] = M[i][j];
+            }
+        }
+        return newM;
+    }
+
+    else
+    {
+        return matrix (M.size(), vector(M[0].size()));
+    }
+}
+
+// type 0: remove last k rows
+// type 1: remove first k rows
+vector resizeVec(vector& V, int k, int type)
+{
+    if (type == 0)
+    {
+        vector newV(V.size()-k);
+        for (int i{0}; i < (V.size()-k); i++)
+        {
+            newV[i] = V[i];
+        }
+        return newV;
+    }
+
+    else if (type == 1)
+    {
+        vector newV(V.size()-k);
+        for (int i{k}; i < (V.size()); i++)
+        {
+            newV[i-k] = V[i];
+        }
+        return newV;
+    }
+
+    else
+    {
+        return vector (V.size());
+    }
+}
 
 
 

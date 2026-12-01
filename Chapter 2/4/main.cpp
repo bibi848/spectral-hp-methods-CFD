@@ -7,6 +7,7 @@
 #include <vector>
 #include <iostream>
 #include <fstream>
+#include <cmath>
 
 #include "gll.hpp"
 #include "matrixMath.hpp"
@@ -18,8 +19,8 @@ using matrix = std::vector<std::vector<double>>;
 int main()
 {
     // Elements and Unknowns
-    const int N{2};
-    const int P{2};
+    const int N{10};
+    const int P{8};
     const int Q{P+2};
     const int boundary_unknowns{N+1};
     const int interior_unknowns{N * (P-1)};
@@ -28,6 +29,12 @@ int main()
     // Intervals
     const double a{0.0}, b{10.0};
     const double element_width{ (b - a) / N };
+
+    // Known BCs
+    const double x0{std::sin(a)};
+    const double xn{std::sin(b)};
+    const int k{2}; // number of knowns
+    vector uk{ x0, xn };
 
     // Info
     std::cout << "Multi-element Solver\n";
@@ -45,11 +52,10 @@ int main()
     std::cout << '\n';
 
     // Remap for BCs
-    std::vector<std::vector<int>> remapped_matrix{remap4BCs(mapping_matrix)};
+    remap4BCs(mapping_matrix);
     std::cout << "Remapped Matrix:\n";
-    printMatrix(remapped_matrix);
+    printMatrix(mapping_matrix);
     std::cout << '\n';
-
 
     // Calculate Jacobian
     // All elements have the same width
@@ -108,9 +114,33 @@ int main()
         }
     }
 
+    // std::cout << "M_G:\n";
+    // printMatrix(MG);
+    // std::cout << '\n';
+
+    // Removing knowns before solving system
+    matrix M_inter{ resizeMat(MG, k, 0) };
+    matrix Muu{ resizeMat(M_inter, k, 1) };
+    matrix Muk{ resizeMat(M_inter, global_unknowns-k, 3) };
+    vector fu{ resizeVec(FG, k, 0)};
+
+    // hat{f_u}
+    vector inter{ matrixVectorMultiply(Muk, uk) };
+    vector fu_hat{ subVecs(fu, inter) };
+
+    // Solve reduced system
+    matrix Muu_1{ invertMatrix(Muu) };
+    vector Uu{ matrixVectorMultiply(Muu_1, fu_hat) };
+
+    // Put full system back together
+    vector UG{ Uu };
+    UG.push_back(x0);
+    UG.push_back(xn);
+
     // Solve MG UG = FG
-    matrix MG_1{ invertMatrix(MG) };
-    vector UG{ matrixVectorMultiply(MG_1, FG) };
+    // matrix MG_1{ invertMatrix(MG) };
+    // vector UG{ matrixVectorMultiply(MG_1, FG) };
+    //
 
     std::cout << "U_G:\n";
     printVector(UG);

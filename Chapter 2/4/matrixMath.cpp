@@ -34,7 +34,6 @@ void printMatrix(std::vector<std::vector<int>>& D){
     }
 }
 
-
 void printVector(vector& u){
     long unsigned int rows(u.size());
 
@@ -192,6 +191,16 @@ std::vector<std::vector<int>> build_mapping_matrix(int no_elements, int poly_ord
         shift += poly_order;
     }
     return mapping_matrix;
+}
+
+vector subVecs(vector& v1, vector& v2)
+{
+    vector newV(v1.size());
+    for (long unsigned int i{0}; i < v1.size(); i++)
+    {
+        newV[i] = v1[i] - v2[i];
+    }
+    return newV;
 }
 
 

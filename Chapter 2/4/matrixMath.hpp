@@ -21,4 +21,6 @@ void compareVec(vector& v1, vector& v2);
 matrix invertMatrix(const matrix& mat);
 std::vector<std::vector<int>> build_mapping_matrix(int no_elements, int poly_order);
 
+vector subVecs(vector& v1, vector& v2);
+
 #endif
