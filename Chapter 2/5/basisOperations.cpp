@@ -80,12 +80,12 @@ double basisDerivative(double xi, int p, vector& nodes)
 matrix buildDerivativeTable(vector& xi, vector& nodes, int P)
 {
     long unsigned int Q = xi.size();
-    matrix B(P+1, vector(Q));
+    matrix D(P+1, vector(Q));
 
     for (int p = 0; p <= P; ++p){
         for (int i = 0; i < Q; ++i){
-            B[p][i] = eq2_41_matching(xi[i], p, nodes);
+            D[p][i] = basisDerivative(xi[i], p, nodes);
         }
     }
-    return B;
+    return D;
 }
