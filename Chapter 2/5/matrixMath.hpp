@@ -22,5 +22,7 @@ matrix invertMatrix(const matrix& mat);
 std::vector<std::vector<int>> build_mapping_matrix(int no_elements, int poly_order);
 
 vector subVecs(vector& v1, vector& v2);
+matrix subMat(matrix& m1, matrix& m2);
+matrix addMat(matrix& m1, matrix& m2);
 
 #endif

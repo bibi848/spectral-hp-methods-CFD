@@ -74,7 +74,8 @@ matrix buildMassMatrix(vector& wi, matrix& B, bool scale=true, double jacobian=2
 // Build Forcing Function
 double f(double x)
 {
-    return std::sin(x); // This is purely for this exercise
+    const double pi = std::acos(-1.0);
+    return -(pi * pi + 1) * std::sin(pi * x); // This is purely for this exercise
 }
 
 vector buildForcingFunction(vector& wi, matrix& B, vector mapped_points,

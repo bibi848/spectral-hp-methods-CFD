@@ -9,6 +9,6 @@ using matrix = std::vector<std::vector<double>>;
 double eq2_41_matching(double xi, int p, vector& nodes);
 matrix buildBasisTable(vector& xi, vector& nodes, int P);
 
-double basisDerivative(double xi, int p, vector& nodes);
+matrix buildDerivativeTable(vector& xi, vector& nodes, int P);
 
 #endif

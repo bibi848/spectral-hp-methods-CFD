@@ -104,15 +104,6 @@ void checkDiffMatrix(const matrix& D, int Q, double tol = 1e-10){
     std::cout << (ok ? "Matrix passed\n" : "Matrix FAILED\n");
 }
 
-vector buildUVec(int Q, vector& xi, double param1, int exponent){
-    vector newVec(Q);
-
-    for (int i = 0; i < Q; ++i){
-        newVec[i] = param1 * std::pow(xi[i], exponent);
-    }
-    return newVec;
-}
-
 void compareVec(vector& v1, vector& v2){
     unsigned long int vecsize{ v1.size() };
     vector errorVec{};
@@ -193,6 +184,8 @@ std::vector<std::vector<int>> build_mapping_matrix(int no_elements, int poly_ord
     return mapping_matrix;
 }
 
+
+// subtract two vectors
 vector subVecs(vector& v1, vector& v2)
 {
     vector newV(v1.size());
@@ -201,6 +194,34 @@ vector subVecs(vector& v1, vector& v2)
         newV[i] = v1[i] - v2[i];
     }
     return newV;
+}
+
+// subtract two matrices
+matrix subMat(matrix& m1, matrix& m2)
+{
+    matrix newM(m1.size(), vector(m1[0].size()));
+    for (long unsigned int i{0}; i < m1.size(); i++)
+    {
+        for (long unsigned int j{0}; j < m1[0].size(); j++)
+        {
+            newM[i][j] = m1[i][j] - m2[i][j];
+        }
+    }
+    return newM;
+}
+
+// add two matrices
+matrix addMat(matrix& m1, matrix& m2)
+{
+    matrix newM(m1.size(), vector(m1[0].size()));
+    for (long unsigned int i{0}; i < m1.size(); i++)
+    {
+        for (long unsigned int j{0}; j < m1[0].size(); j++)
+        {
+            newM[i][j] = m1[i][j] + m2[i][j];
+        }
+    }
+    return newM;
 }
 
 
